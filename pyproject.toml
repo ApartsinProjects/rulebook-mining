@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rulebook-mining"
+version = "0.1.0"
+description = "Mine a readable classification rulebook from labelled examples; a small LLM applies it with no examples."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Alexander Apartsin"}, {name = "Yehudit Aperstein"}]
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "scikit-learn"]
+
+[project.scripts]
+rulebook-mining = "rulebook_mining.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
