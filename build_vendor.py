@@ -33,7 +33,7 @@ def patch(name, s):
     return s
 
 os.makedirs(DST, exist_ok=True)
-for f in ("semclf.py", "train.py", "triggers.py", "oaillm.py", "llmcache.py"):
+for f in ("semclf.py", "oaillm.py", "llmcache.py"):
     src = open(os.path.join(REPO, f), encoding="utf-8").read()
     open(os.path.join(DST, f), "w", encoding="utf-8", newline="\n").write(patch(f, src))
 open(os.path.join(DST, "__init__.py"), "w").write('"""Vendored paper code (see toolkit/build_vendor.py). Not a public API."""\n')

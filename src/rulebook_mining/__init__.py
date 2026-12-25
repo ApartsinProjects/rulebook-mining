@@ -1,16 +1,16 @@
-"""rulebook-mining: turn labelled examples into a readable rulebook that a small LLM applies with no examples.
+"""rulebook-mining: turn labelled examples into one fixed, readable prompt for text classification.
 
-    from rulebook_mining import mine, Rulebook
-    rb = mine(records, item="patent", label="technical classification code")   # records: [{"text", "label"}]
+    from rulebook_mining import build, Rulebook
+    rb = build(records, item="patent", label="technical classification code")   # records: [{"text", "label"}]
     rb.save("rulebook.json"); print(rb.text())
     preds = rb.classify(["A battery electrode with ..."])
 
 Models are called through OpenRouter (set OPENROUTER_API_KEY). Responses are cached in SQLite
 (LLM_CACHE_DB, default ~/.cache/rulebook_mining/llm_cache.sqlite), so re-runs are free.
-Method: Apartsin and Aperstein, "Rules or Neighbours? A Mined Rulebook Matches Retrieval on Patent Codes
-Without an Example Store" (2026).
+Method: Apartsin and Aperstein, "From Labelled Examples to One Fixed Prompt: Rulebooks Written by a Language
+Model for Text Classification" (2026).
 """
-from .api import Rulebook, mine, evaluate, make_task, set_models
+from .api import Rulebook, build, evaluate, make_task, writer_messages
 
-__all__ = ["Rulebook", "mine", "evaluate", "make_task", "set_models"]
-__version__ = "0.1.0"
+__all__ = ["Rulebook", "build", "evaluate", "make_task", "writer_messages"]
+__version__ = "0.2.0"

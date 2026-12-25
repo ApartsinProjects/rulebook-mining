@@ -1,14 +1,14 @@
 # rulebook-mining
 
-Turn labelled examples into a written rulebook once. A small LLM then classifies new texts with the
-rulebook as its prompt: no example store, no retrieval step, no trained weights.
+Turn labelled examples into one fixed, readable prompt for text classification. A language model reads evidence
+drawn from the examples once and writes a short entry for each label. After that, a hosted model classifies each
+text with this one prompt: no fine-tuning, and no labelled dataset stored or sent at run time.
 
-A larger LLM drafts per-class conditions, override rules and tie-breakers from the examples, then revises
-them from the errors they cause. A revision is kept only if it raises accuracy on held-out validation items.
-The rulebook is the same for every input, so providers serve it from their prompt cache.
+The prompt is the same for every text, so providers can serve it from their prompt cache.
 
-Method and evaluation: Apartsin and Aperstein, *Rules or Neighbours? A Mined Rulebook Matches Retrieval on
-Patent Codes Without an Example Store* (2026). Data, results and response cache: https://doi.org/10.5281/zenodo.25600963
+Method and evaluation: Apartsin and Aperstein, *From Labelled Examples to One Fixed Prompt: Rulebooks Written by a
+Language Model for Text Classification* (2026). The archive at https://doi.org/10.5281/zenodo.25600963
+still holds the data and results of version 0.1.0; those of version 0.2.0 will be added when the paper is final.
 
 ## Install
 
@@ -19,52 +19,48 @@ Patent Codes Without an Example Store* (2026). Data, results and response cache:
 ## Use
 
 ```python
-from rulebook_mining import mine, Rulebook, evaluate
+from rulebook_mining import build, evaluate
 
 records = [{"text": "Lithium battery electrode with ...", "label": "H01M"}, ...]   # labelled examples
-rb = mine(records, item="patent", label="technical classification code",
-          budget=2000, epochs=2, spend_cap=5.0)
+rb = build(records, item="patent", label="technical classification code", excerpt=160, spend_cap=1.0)
 rb.save("rulebook.json")
 print(rb.text())                                  # the readable rulebook
 
+rb.entries["H01M"]["default"] = "..."             # edit any entry by hand
 preds = rb.classify(["A method for encoding video frames ..."])
 print(evaluate(preds, ["H04N"]))
 ```
 
 Command line (JSONL files with `text` and `label` fields):
 
-    rulebook-mining mine train.jsonl -o rulebook.json --item patent --label "technical classification code"
+    rulebook-mining build train.jsonl -o rulebook.json --item patent --label "technical classification code"
     rulebook-mining show rulebook.json
     rulebook-mining classify rulebook.json test.jsonl -o predictions.jsonl
 
 ## Settings
 
-| Argument | Default (paper) | Meaning |
+| Argument | Default | Meaning |
 |---|---|---|
-| `mine_model` | `gpt-4.1` | model that writes and revises the rules (any OpenRouter id) |
-| `classify_model` | `gpt-4o-mini` | model that applies the rulebook |
-| `budget` | 2000 | labelled examples used (class-stratified sample) |
-| `val_frac` | 0.3 | share held out to accept or reject revisions |
-| `epochs` | 2 | revise-and-check rounds |
-| `max_pos`, `max_neg` | 5, 4 | conditions and overrides kept per class (the paper used 3, 2 for 77 classes) |
-| `tie_breakers` | True | add pairwise tie-breakers, each kept only if it helps validation accuracy |
+| `writer` | `gpt-4.1` | model that writes the rulebook (any OpenRouter id, open models included) |
+| `classifier` | `gpt-4o-mini` | model that applies it |
+| `budget` | 2000 | labelled texts used (class-stratified sample) |
+| `words` | 110 | longest entry per label (the paper used 65 for 77 labels) |
+| `excerpt` | 500 | characters of each text shown to the writer (160 for patent titles) |
 | `spend_cap` | none | stop once this many USD have been spent |
 
-Every model response is cached in SQLite (`LLM_CACHE_DB`, default `~/.cache/rulebook_mining/llm_cache.sqlite`),
-so an interrupted run resumes and a repeated run is free. The mining trace (every prompt and response) is
-written to `~/.cache/rulebook_mining/mining_trace.jsonl`. `LLM_MIN_BALANCE` (default 1.5 USD) stops calls
-before the OpenRouter balance falls below it.
+Every response is cached in SQLite (`LLM_CACHE_DB`, default `~/.cache/rulebook_mining/llm_cache.sqlite`), so a
+repeated run is free. `LLM_MIN_BALANCE` (default 1.5 USD) stops calls before the OpenRouter balance falls below it.
 
 ## Reproducing the paper
 
-`tests/test_reproduce.py` applies the paper's mined HUPD rulebook to the 1,500 test items from the released
-response cache, with no API calls, and checks the paper's accuracy of 0.600 exactly. Download and unzip the
-Zenodo deposit (all `rulebook_*.zip` files into one folder), then run:
+`tests/test_reproduce.py` rebuilds the paper's railroad rulebook word for word from the 2,000 labelled reports and
+classifies the 2,000 test reports, all from the released response cache with no API calls. It checks the paper's
+accuracy of 0.465. Unzip the Zenodo deposit into one folder, then run:
 
     LLM_CACHE_DB=<deposit>/results/llm_cache.sqlite python tests/test_reproduce.py <deposit>
 
-The mining and classification code in `src/rulebook_mining/_paper/` is copied from the paper's code by
-`build_vendor.py` (a maintainer script that runs inside the paper repository) with only imports, file locations and API-key lookup changed, so the prompts are identical.
+The code in `src/rulebook_mining/_paper/` is copied from the paper's code by `build_vendor.py`, a maintainer script
+that runs inside the paper repository.
 
 ## Licence
 

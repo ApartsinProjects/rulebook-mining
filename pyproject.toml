@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rulebook-mining"
-version = "0.1.0"
-description = "Mine a readable classification rulebook from labelled examples; a small LLM applies it with no examples."
+version = "0.2.0"
+description = "Turn labelled examples into one fixed, readable prompt for text classification."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Alexander Apartsin"}, {name = "Yehudit Aperstein"}]

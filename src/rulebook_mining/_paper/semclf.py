@@ -19,6 +19,7 @@ from .oaillm import chat_many, _call
 CLF_MODEL = "gpt-4o-mini"     # per-sample classification (cheap)
 MINE_MODEL = "gpt-4.1"        # one-time rule mining (cheaper for the multi-domain sweep)
 MAXPOS, MAXNEG = 5, 4
+SEED_TOKENS = int(os.environ.get("SEMCLF_SEED_TOKENS", "0"))  # 0 = grows with the number of classes; runs before 2026-12-25 used 1400, which cut the list off (set 1400 to reproduce them)
 MAXDISAMB = 12   # idea 1: max pairwise tie-breaker lines rendered
 TRUNC = 500
 
@@ -268,7 +269,7 @@ def _seed(T):
            f"counterintuitive cases> | NOT: <what looks like it belongs but is filed elsewhere>\". "
            f"Use the exact names. Output all {len(T.LBL)} lines, nothing else.")
     o = _traced_call("seed", [{"role": "system", "content": sys}, {"role": "user", "content": usr}],
-                     MINE_MODEL, 1400, n_labels=len(T.LBL))
+                     MINE_MODEL, SEED_TOKENS or max(1400, 160 * len(T.LBL)), n_labels=len(T.LBL))
     # parse "<name>: <pos> | NOT: <neg>" lines back to classes
     lname = {l.lower(): l for l in T.LBL}
     for line in o.splitlines():
