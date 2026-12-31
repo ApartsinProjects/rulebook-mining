@@ -7,8 +7,8 @@ text with this one prompt: no fine-tuning, and no labelled dataset stored or sen
 The prompt is the same for every text, so providers can serve it from their prompt cache.
 
 Method and evaluation: Apartsin and Aperstein, *From Labelled Examples to One Fixed Prompt: Rulebooks Written by a
-Language Model for Text Classification* (2026). The archive at https://doi.org/10.5281/zenodo.25600963
-still holds the data and results of version 0.1.0; those of version 0.2.0 will be added when the paper is final.
+Language Model for Text Classification* (2026). The data, the
+results and the saved model answers are archived at https://doi.org/10.5281/zenodo.25600963.
 
 ## Install
 
