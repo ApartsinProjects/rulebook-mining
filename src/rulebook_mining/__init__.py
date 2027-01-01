@@ -7,8 +7,8 @@
 
 Models are called through OpenRouter (set OPENROUTER_API_KEY). Responses are cached in SQLite
 (LLM_CACHE_DB, default ~/.cache/rulebook_mining/llm_cache.sqlite), so re-runs are free.
-Method: Apartsin and Aperstein, "From Labelled Examples to One Fixed Prompt: Rulebooks Written by a Language
-Model for Text Classification" (2026).
+Method: Apartsin and Aperstein, "Rulebook Prompts: Turning Labelled Examples into
+One Fixed Prompt for Text Classification with Large Language Models" (2026).
 """
 from .api import Rulebook, build, evaluate, make_task, writer_messages
 
